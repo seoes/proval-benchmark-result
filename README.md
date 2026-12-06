@@ -8,18 +8,19 @@ Each folder under `result/` is one published batch. Open a batch for the grouped
 
 |  |  |
 | --- | --- |
-| Batch | [full-790](result/full-790/) |
-| Model | openai / muse-spark-1.3-contributor |
-| Started | 2026-11-02 12:06 |
-| Code | 05017bf5ce9e |
-| Completed | 146 / 150 |
-| Median review | 6.4 min |
-| Core F2 | 48.4% |
-| Precision | 52.9% |
-| Recall | 47.4% |
+| Batch | [full-842](result/full-842/) |
+| Model | openai / deepseek-v4.1-flash |
+| Started | 2026-11-22 12:27 |
+| Code | 9686b1cb1914 |
+| Completed | 49 / 50 |
+| Median review | 63.4 min |
+| Core F2 | 48.7% |
+| Precision | 38.9% |
+| Recall | 52.0% |
 
 ## Runs
 
 | Batch | Started | Profile | Model | Code | Completed | Median | Core score |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| [full-842](result/full-842/) | 2026-11-22 12:27 | full | openai / deepseek-v4.1-flash | 9686b1cb1914 | 49 / 50 | 63.4 min | 48.7% |
 | [full-790](result/full-790/) | 2026-11-02 12:06 | full | openai / muse-spark-1.3-contributor | 05017bf5ce9e | 146 / 150 | 6.4 min | 48.4% |
