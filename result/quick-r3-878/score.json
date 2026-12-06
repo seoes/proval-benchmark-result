@@ -1,0 +1,1321 @@
+{
+  "judgeModel": "muse-spark-1.3-contributor",
+  "beta": 2,
+  "attemptList": [
+    {
+      "runId": "cal_dot_com__10967__r1a1__38501cb0",
+      "caseId": "cal_dot_com__10967",
+      "sourceUrl": "https://github.com/calcom/cal.com/pull/10967",
+      "repeatIndex": 1,
+      "attemptIndex": 1,
+      "candidateList": [
+        "Meet fallback crashes when destinationCalendar is empty: `const [mainHostDestinationCalendar] = evt.destinationCalendar ?? []` yields undefined when null or empty, so accessing `mainHostDestinationCalendar.integration` throws TypeError instead of falling back to Cal Video",
+        "Inverted IS_TEAM_BILLING_ENABLED slug condition: `...(IS_TEAM_BILLING_ENABLED ? { slug } : {})` saves slug when billing is enabled instead of when disabled, causing null slug and broken publishing via `requestedSlug` when disabled and premature slug claim when enabled",
+        "Google update/delete fallback always undefined: when `externalCalendarId` is falsy, `event.destinationCalendar?.find((cal) => cal.externalId === externalCalendarId)?.externalId` searches for the same falsy value and stays undefined, causing updates with undefined calendarId and deletes falling through to `primary` on wrong calendar",
+        "Collective push skipped when destinationCalendar is null: `evt.destinationCalendar?.push(...teamDestinationCalendars)` no-ops when null, silently dropping collected collective member calendars and falling back to single-credential creation"
+      ],
+      "dedupGroupList": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ],
+      "dedupFallback": false,
+      "evaluation": {
+        "skipped": false,
+        "truePositiveList": [
+          {
+            "goldenComment": "A null reference occurs in GoogleCalendarService.createEvent() and updateEvent() when mainHostDestinationCalendar is destructured from evt.destinationCalendar but evt.destinationCalendar is null or an empty array, causing mainHostDestinationCalendar to be undefined.",
+            "severity": "High",
+            "category": "bug",
+            "matchedCandidate": "Meet fallback crashes when destinationCalendar is empty: `const [mainHostDestinationCalendar] = evt.destinationCalendar ?? []` yields undefined when null or empty, so accessing `mainHostDestinationCalendar.integration` throws TypeError instead of falling back to Cal Video",
+            "confidence": 0.95,
+            "reasoning": "Both describe the same null-deref: destructuring evt.destinationCalendar when null/empty yields undefined mainHostDestinationCalendar, causing TypeError on access (.integration)."
+          },
+          {
+            "goldenComment": "Logic error: when externalCalendarId is provided, you're searching for a calendar where externalId === externalCalendarId, but this will always fail since you're looking for a calendar that matches itself. Should likely find by credentialId or use different logic.",
+            "severity": "High",
+            "category": "bug",
+            "matchedCandidate": "Google update/delete fallback always undefined: when `externalCalendarId` is falsy, `event.destinationCalendar?.find((cal) => cal.externalId === externalCalendarId)?.externalId` searches for the same falsy value and stays undefined, causing updates with undefined calendarId and deletes falling through to `primary` on wrong calendar",
+            "confidence": 0.85,
+            "reasoning": "Both flag the same self-referential lookup `cal.externalId === externalCalendarId` as flawed and always failing/undefined. Golden emphasizes provided-case failure, candidate emphasizes falsy-case staying undefined, but same line, same predicate, same underlying logic error."
+          },
+          {
+            "goldenComment": "Logic inversion in organization creation: The slug property is now conditionally set when IS_TEAM_BILLING_ENABLED is true, instead of when it's false as originally intended. This change, combined with requestedSlug still being set when IS_TEAM_BILLING_ENABLED is true, results in both properties being set when billing is enabled, and neither when disabled",
+            "severity": "Medium",
+            "category": "bug",
+            "matchedCandidate": "Inverted IS_TEAM_BILLING_ENABLED slug condition: `...(IS_TEAM_BILLING_ENABLED ? { slug } : {})` saves slug when billing is enabled instead of when disabled, causing null slug and broken publishing via `requestedSlug` when disabled and premature slug claim when enabled",
+            "confidence": 0.98,
+            "reasoning": "Both describe the same inverted IS_TEAM_BILLING_ENABLED condition for slug - set when true instead of false - and same consequence of both/neither properties set and broken requestedSlug flow."
+          }
+        ],
+        "falsePositiveList": [
+          {
+            "candidate": "Collective push skipped when destinationCalendar is null: `evt.destinationCalendar?.push(...teamDestinationCalendars)` no-ops when null, silently dropping collected collective member calendars and falling back to single-credential creation"
+          }
+        ],
+        "falseNegativeList": [
+          {
+            "goldenComment": "The optional chaining on mainHostDestinationCalendar?.integration is redundant since you already check mainHostDestinationCalendar in the ternary condition.",
+            "severity": "Low",
+            "category": "style"
+          },
+          {
+            "goldenComment": "The Calendar interface now requires createEvent(event, credentialId), but some implementations (e.g., Lark/Office365) still declare createEvent(event) only—this breaks the interface contract (also applies to other locations in the PR).",
+            "severity": "Low",
+            "category": "api"
+          },
+          {
+            "goldenComment": "The `credential` may be undefined when passed to `updateEvent` if `reference.credentialId` is set but the credential is not found. This can lead to a runtime error when `updateEvent` is called with an undefined credential, which should be handled to prevent crashes.",
+            "severity": "High",
+            "category": "bug"
+          }
+        ],
+        "errorList": [],
+        "candidateCount": 4,
+        "goldenCount": 6,
+        "tp": 3,
+        "fp": 1,
+        "fn": 3,
+        "errorCount": 0,
+        "candidatePrecision": 0.75,
+        "candidateRecall": 0.5
+      }
+    },
+    {
+      "runId": "cal_dot_com__10967__r2a1__4dc80e1d",
+      "caseId": "cal_dot_com__10967",
+      "sourceUrl": "https://github.com/calcom/cal.com/pull/10967",
+      "repeatIndex": 2,
+      "attemptIndex": 1,
+      "candidateList": [
+        "`mainHostDestinationCalendar` dereferences `.integration` without optional chaining, crashing Meet fallback when `destinationCalendar` is null or empty instead of falling back to Cal Video",
+        "Inverted billing flag condition leaves org slug null when billing is disabled and claims slug when billing is enabled, breaking routing for self-hosted orgs",
+        "Collective calendars dropped when base `evt.destinationCalendar` is null because optional-chained push is a no-op and `teamDestinationCalendars` are lost",
+        "Recurring-event bulk delete moved inside per-calendar-reference loop, queuing duplicate `deleteEvent` calls N times for N references",
+        "Dead fallback `find((cal) => cal.externalId === externalCalendarId)` when `externalCalendarId` is falsy leaves `selectedCalendar` undefined, causing Google update/delete with undefined calendarId",
+        "Office365 provider (and Lark createEvent/createAttendees) ignores per-credential `credentialId` routing and always uses first `destinationCalendar` entry, duplicating main host calendar for collective events"
+      ],
+      "dedupGroupList": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ]
+      ],
+      "dedupFallback": false,
+      "evaluation": {
+        "skipped": false,
+        "truePositiveList": [
+          {
+            "goldenComment": "A null reference occurs in GoogleCalendarService.createEvent() and updateEvent() when mainHostDestinationCalendar is destructured from evt.destinationCalendar but evt.destinationCalendar is null or an empty array, causing mainHostDestinationCalendar to be undefined.",
+            "severity": "High",
+            "category": "bug",
+            "matchedCandidate": "`mainHostDestinationCalendar` dereferences `.integration` without optional chaining, crashing Meet fallback when `destinationCalendar` is null or empty instead of falling back to Cal Video",
+            "confidence": 0.95,
+            "reasoning": "Both describe same root cause: mainHostDestinationCalendar becomes undefined when destinationCalendar is null/empty, leading to null reference (destructuring vs .integration access are same chain)."
+          },
+          {
+            "goldenComment": "Logic inversion in organization creation: The slug property is now conditionally set when IS_TEAM_BILLING_ENABLED is true, instead of when it's false as originally intended. This change, combined with requestedSlug still being set when IS_TEAM_BILLING_ENABLED is true, results in both properties being set when billing is enabled, and neither when disabled",
+            "severity": "Medium",
+            "category": "bug",
+            "matchedCandidate": "Inverted billing flag condition leaves org slug null when billing is disabled and claims slug when billing is enabled, breaking routing for self-hosted orgs",
+            "confidence": 0.9,
+            "reasoning": "Both describe the same inverted IS_TEAM_BILLING_ENABLED condition for org slug: slug is null/missing when billing is disabled and incorrectly set when enabled, matching the golden's both/neither description."
+          }
+        ],
+        "falsePositiveList": [
+          {
+            "candidate": "Collective calendars dropped when base `evt.destinationCalendar` is null because optional-chained push is a no-op and `teamDestinationCalendars` are lost"
+          },
+          {
+            "candidate": "Recurring-event bulk delete moved inside per-calendar-reference loop, queuing duplicate `deleteEvent` calls N times for N references"
+          },
+          {
+            "candidate": "Dead fallback `find((cal) => cal.externalId === externalCalendarId)` when `externalCalendarId` is falsy leaves `selectedCalendar` undefined, causing Google update/delete with undefined calendarId"
+          },
+          {
+            "candidate": "Office365 provider (and Lark createEvent/createAttendees) ignores per-credential `credentialId` routing and always uses first `destinationCalendar` entry, duplicating main host calendar for collective events"
+          }
+        ],
+        "falseNegativeList": [
+          {
+            "goldenComment": "The optional chaining on mainHostDestinationCalendar?.integration is redundant since you already check mainHostDestinationCalendar in the ternary condition.",
+            "severity": "Low",
+            "category": "style"
+          },
+          {
+            "goldenComment": "Logic error: when externalCalendarId is provided, you're searching for a calendar where externalId === externalCalendarId, but this will always fail since you're looking for a calendar that matches itself. Should likely find by credentialId or use different logic.",
+            "severity": "High",
+            "category": "bug"
+          },
+          {
+            "goldenComment": "The Calendar interface now requires createEvent(event, credentialId), but some implementations (e.g., Lark/Office365) still declare createEvent(event) only—this breaks the interface contract (also applies to other locations in the PR).",
+            "severity": "Low",
+            "category": "api"
+          },
+          {
+            "goldenComment": "The `credential` may be undefined when passed to `updateEvent` if `reference.credentialId` is set but the credential is not found. This can lead to a runtime error when `updateEvent` is called with an undefined credential, which should be handled to prevent crashes.",
+            "severity": "High",
+            "category": "bug"
+          }
+        ],
+        "errorList": [],
+        "candidateCount": 6,
+        "goldenCount": 6,
+        "tp": 2,
+        "fp": 4,
+        "fn": 4,
+        "errorCount": 0,
+        "candidatePrecision": 0.3333333333333333,
+        "candidateRecall": 0.3333333333333333
+      }
+    },
+    {
+      "runId": "cal_dot_com__10967__r3a1__36f6f9a1",
+      "caseId": "cal_dot_com__10967",
+      "sourceUrl": "https://github.com/calcom/cal.com/pull/10967",
+      "repeatIndex": 3,
+      "attemptIndex": 1,
+      "candidateList": [
+        "Crash when destinationCalendar is missing in packages/core/EventManager.ts line 119: destructures mainHostDestinationCalendar from evt.destinationCalendar ?? [] then reads .integration without guard, throwing when missing/empty instead of falling back to Cal Video",
+        "Inverted billing-gated slug condition in packages/trpc/server/routers/viewer/organizations/create.handler.ts line 151: spread changed to ...(IS_TEAM_BILLING_ENABLED ? { slug } : {}) so billing-enabled persists slug eagerly and billing-disabled persists no slug, causing self-hosted org creation with slug=null",
+        "Google update/delete falls back to undefined calendar in packages/app-store/googlecalendar/lib/CalendarService.ts line 256 and deleteEvent around line 315: fallback find for externalId equal to falsy externalCalendarId never matches and yields undefined instead of old event.destinationCalendar?.externalId",
+        "Collective calendars lost when base is null in packages/features/bookings/lib/handleNewBooking.ts line 1078: evt.destinationCalendar?.push(...teamDestinationCalendars) is no-op when evt.destinationCalendar is null, silently dropping all collected collective calendars",
+        "Non-Google providers ignore credential routing in packages/app-store/office365calendar/lib/CalendarService.ts line 73 and Lark createEvent around line 125: single-arg createEvent(event) always uses index 0 instead of selecting via credentialId, causing collective bookings to write to first host calendar"
+      ],
+      "dedupGroupList": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ]
+      ],
+      "dedupFallback": false,
+      "evaluation": {
+        "skipped": false,
+        "truePositiveList": [
+          {
+            "goldenComment": "Logic error: when externalCalendarId is provided, you're searching for a calendar where externalId === externalCalendarId, but this will always fail since you're looking for a calendar that matches itself. Should likely find by credentialId or use different logic.",
+            "severity": "High",
+            "category": "bug",
+            "matchedCandidate": "Google update/delete falls back to undefined calendar in packages/app-store/googlecalendar/lib/CalendarService.ts line 256 and deleteEvent around line 315: fallback find for externalId equal to falsy externalCalendarId never matches and yields undefined instead of old event.destinationCalendar?.externalId",
+            "confidence": 0.85,
+            "reasoning": "Both point to the same faulty fallback lookup comparing calendar externalId to externalCalendarId that never matches and yields undefined, only wording/fix suggestion differs."
+          },
+          {
+            "goldenComment": "Logic inversion in organization creation: The slug property is now conditionally set when IS_TEAM_BILLING_ENABLED is true, instead of when it's false as originally intended. This change, combined with requestedSlug still being set when IS_TEAM_BILLING_ENABLED is true, results in both properties being set when billing is enabled, and neither when disabled",
+            "severity": "Medium",
+            "category": "bug",
+            "matchedCandidate": "Inverted billing-gated slug condition in packages/trpc/server/routers/viewer/organizations/create.handler.ts line 151: spread changed to ...(IS_TEAM_BILLING_ENABLED ? { slug } : {}) so billing-enabled persists slug eagerly and billing-disabled persists no slug, causing self-hosted org creation with slug=null",
+            "confidence": 0.95,
+            "reasoning": "Both describe the same inverted IS_TEAM_BILLING_ENABLED conditional for slug — set when true instead of false, leaving no slug when disabled (self-hosted)."
+          },
+          {
+            "goldenComment": "The Calendar interface now requires createEvent(event, credentialId), but some implementations (e.g., Lark/Office365) still declare createEvent(event) only—this breaks the interface contract (also applies to other locations in the PR).",
+            "severity": "Low",
+            "category": "api",
+            "matchedCandidate": "Non-Google providers ignore credential routing in packages/app-store/office365calendar/lib/CalendarService.ts line 73 and Lark createEvent around line 125: single-arg createEvent(event) always uses index 0 instead of selecting via credentialId, causing collective bookings to write to first host calendar",
+            "confidence": 0.92,
+            "reasoning": "Both flag the same signature mismatch: Lark/Office365 implement single-arg createEvent(event) instead of required createEvent(event, credentialId). Candidate describes the functional consequence (index 0 routing) of the same missing-param contract break."
+          }
+        ],
+        "falsePositiveList": [
+          {
+            "candidate": "Crash when destinationCalendar is missing in packages/core/EventManager.ts line 119: destructures mainHostDestinationCalendar from evt.destinationCalendar ?? [] then reads .integration without guard, throwing when missing/empty instead of falling back to Cal Video"
+          },
+          {
+            "candidate": "Collective calendars lost when base is null in packages/features/bookings/lib/handleNewBooking.ts line 1078: evt.destinationCalendar?.push(...teamDestinationCalendars) is no-op when evt.destinationCalendar is null, silently dropping all collected collective calendars"
+          }
+        ],
+        "falseNegativeList": [
+          {
+            "goldenComment": "A null reference occurs in GoogleCalendarService.createEvent() and updateEvent() when mainHostDestinationCalendar is destructured from evt.destinationCalendar but evt.destinationCalendar is null or an empty array, causing mainHostDestinationCalendar to be undefined.",
+            "severity": "High",
+            "category": "bug"
+          },
+          {
+            "goldenComment": "The optional chaining on mainHostDestinationCalendar?.integration is redundant since you already check mainHostDestinationCalendar in the ternary condition.",
+            "severity": "Low",
+            "category": "style"
+          },
+          {
+            "goldenComment": "The `credential` may be undefined when passed to `updateEvent` if `reference.credentialId` is set but the credential is not found. This can lead to a runtime error when `updateEvent` is called with an undefined credential, which should be handled to prevent crashes.",
+            "severity": "High",
+            "category": "bug"
+          }
+        ],
+        "errorList": [],
+        "candidateCount": 5,
+        "goldenCount": 6,
+        "tp": 3,
+        "fp": 2,
+        "fn": 3,
+        "errorCount": 0,
+        "candidatePrecision": 0.6,
+        "candidateRecall": 0.5
+      }
+    },
+    {
+      "runId": "discourse__8__r1a1__d7fabee5",
+      "caseId": "discourse__8",
+      "sourceUrl": "https://github.com/ai-code-review-evaluation/discourse-graphite/pull/8",
+      "repeatIndex": 1,
+      "attemptIndex": 1,
+      "candidateList": [
+        "Member endpoints expect :group_id but routes provide :id, causing ActionController::ParameterMissing failure",
+        "Re-adding existing member raises duplicate record error (ActiveRecord::RecordNotUnique) instead of idempotent success",
+        "totalPages overcounts when count is exact multiple of limit, creating phantom extra page and empty window",
+        "Admin add/remove member ignores promise failures, leaving failed operations looking successful with no error feedback"
+      ],
+      "dedupGroupList": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ],
+      "dedupFallback": false,
+      "evaluation": {
+        "skipped": false,
+        "truePositiveList": [
+          {
+            "goldenComment": "In the next action, capping the next offset at user_count can produce an empty page (e.g., total equal to limit results in offset == total, showing 2/2 with no members). This can cause confusing UX on the last page.",
+            "severity": "Medium",
+            "category": "bug",
+            "matchedCandidate": "totalPages overcounts when count is exact multiple of limit, creating phantom extra page and empty window",
+            "confidence": 0.9,
+            "reasoning": "Both identify the same off-by-one pagination bug causing an empty/phantom page when total is an exact multiple of limit."
+          },
+          {
+            "goldenComment": "The `totalPages` calculation using `Math.floor(user_count / limit) + 1` produces an extra page when `user_count` is an exact multiple of `limit`, leading to incorrect pagination. For example, with 100 users and a limit of 50, it reports 3 pages instead of 2, allowing navigation to an empty page.",
+            "severity": "Medium",
+            "category": "bug",
+            "matchedCandidate": "totalPages overcounts when count is exact multiple of limit, creating phantom extra page and empty window",
+            "confidence": 1,
+            "reasoning": "Both describe the same off-by-one bug where totalPages is overcounted when count is an exact multiple of limit, creating an empty extra page."
+          },
+          {
+            "goldenComment": "The route provides the group's ID in params[:id], but the code attempts to read it from params[:group_id], causing the action to fail. This results in a broken feature when trying to access group memberships.",
+            "severity": "High",
+            "category": "bug",
+            "matchedCandidate": "Member endpoints expect :group_id but routes provide :id, causing ActionController::ParameterMissing failure",
+            "confidence": 0.95,
+            "reasoning": "Both describe the same param mismatch where routes provide :id but code expects :group_id, causing failure."
+          }
+        ],
+        "falsePositiveList": [
+          {
+            "candidate": "Re-adding existing member raises duplicate record error (ActiveRecord::RecordNotUnique) instead of idempotent success"
+          },
+          {
+            "candidate": "Admin add/remove member ignores promise failures, leaving failed operations looking successful with no error feedback"
+          }
+        ],
+        "falseNegativeList": [
+          {
+            "goldenComment": " The findMembers() call is now asynchronous and unhandled. The controller may not have member data immediately available, creating a race condition.",
+            "severity": "High",
+            "category": "concurrency"
+          },
+          {
+            "goldenComment": "The remove_member test uses xhr :put to call the remove_member action, but the route defines delete 'members' => 'groups#remove_member' requiring DELETE method.",
+            "severity": "Medium",
+            "category": "api"
+          },
+          {
+            "goldenComment": "Expected to return a value at the end of function - code paths without explicit returns will return undefined",
+            "severity": "Medium",
+            "category": "bug"
+          }
+        ],
+        "errorList": [],
+        "candidateCount": 4,
+        "goldenCount": 6,
+        "tp": 3,
+        "fp": 2,
+        "fn": 3,
+        "errorCount": 0,
+        "candidatePrecision": 0.75,
+        "candidateRecall": 0.5
+      }
+    },
+    {
+      "runId": "discourse__8__r2a1__49a2dbfc",
+      "caseId": "discourse__8",
+      "sourceUrl": "https://github.com/ai-code-review-evaluation/discourse-graphite/pull/8",
+      "repeatIndex": 2,
+      "attemptIndex": 1,
+      "candidateList": [
+        "Admin add/remove requires params[:group_id] but route provides params[:id], causing ParameterMissing on real requests",
+        "Unvalidated limit/offset flow directly into limit().offset() on public members.json, allowing negative values to cause 500 and large limit to cause DoS",
+        "Removal uses delete instead of destroy_all, bypassing GroupUser counter_cache for user_count and Group#destroy_deletions primary-group cleanup",
+        "add_members lacks idempotency guard, so re-adding existing member via Group#add hits unique (group_id,user_id) index and raises RecordNotUnique",
+        "totalPages calculation uses Math.floor(user_count/limit)+1 instead of Math.ceil, overcounting on exact multiples and showing empty page with next offset clamped to user_count",
+        "Admin add (and removeMember) is fire-and-forget with no success/error handling, leaving list silently stale on 422, validation or network failures",
+        "Public members fetch is fired without returning/awaiting/catching, leaving empty table with no error state and unhandled rejection on members.json failure"
+      ],
+      "dedupGroupList": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ],
+        [
+          6
+        ]
+      ],
+      "dedupFallback": false,
+      "evaluation": {
+        "skipped": false,
+        "truePositiveList": [
+          {
+            "goldenComment": " The findMembers() call is now asynchronous and unhandled. The controller may not have member data immediately available, creating a race condition.",
+            "severity": "High",
+            "category": "concurrency",
+            "matchedCandidate": "Public members fetch is fired without returning/awaiting/catching, leaving empty table with no error state and unhandled rejection on members.json failure",
+            "confidence": 0.9,
+            "reasoning": "Both flag the same unhandled async members fetch: golden notes findMembers() async unhandled causing race/missing data, candidate notes fetch fired without awaiting/catching causing empty table and unhandled rejection."
+          },
+          {
+            "goldenComment": "In the next action, capping the next offset at user_count can produce an empty page (e.g., total equal to limit results in offset == total, showing 2/2 with no members). This can cause confusing UX on the last page.",
+            "severity": "Medium",
+            "category": "bug",
+            "matchedCandidate": "totalPages calculation uses Math.floor(user_count/limit)+1 instead of Math.ceil, overcounting on exact multiples and showing empty page with next offset clamped to user_count",
+            "confidence": 0.9,
+            "reasoning": "Both describe the same empty-page UX bug on exact multiples (e.g. total==limit) where next offset == total/clamped to user_count shows 2/2 with no members. Candidate mentions totalPages floor+1 vs ceil but ties it to same clamped offset empty page."
+          },
+          {
+            "goldenComment": "The `totalPages` calculation using `Math.floor(user_count / limit) + 1` produces an extra page when `user_count` is an exact multiple of `limit`, leading to incorrect pagination. For example, with 100 users and a limit of 50, it reports 3 pages instead of 2, allowing navigation to an empty page.",
+            "severity": "Medium",
+            "category": "bug",
+            "matchedCandidate": "totalPages calculation uses Math.floor(user_count/limit)+1 instead of Math.ceil, overcounting on exact multiples and showing empty page with next offset clamped to user_count",
+            "confidence": 1,
+            "reasoning": "Both describe the same off-by-one pagination bug: floor(count/limit)+1 overcounts on exact multiples vs ceil, causing an empty extra page."
+          },
+          {
+            "goldenComment": "The route provides the group's ID in params[:id], but the code attempts to read it from params[:group_id], causing the action to fail. This results in a broken feature when trying to access group memberships.",
+            "severity": "High",
+            "category": "bug",
+            "matchedCandidate": "Admin add/remove requires params[:group_id] but route provides params[:id], causing ParameterMissing on real requests",
+            "confidence": 0.98,
+            "reasoning": "Both identify the same param mismatch: code reads params[:group_id] while route provides params[:id], causing action failure."
+          }
+        ],
+        "falsePositiveList": [
+          {
+            "candidate": "Unvalidated limit/offset flow directly into limit().offset() on public members.json, allowing negative values to cause 500 and large limit to cause DoS"
+          },
+          {
+            "candidate": "Removal uses delete instead of destroy_all, bypassing GroupUser counter_cache for user_count and Group#destroy_deletions primary-group cleanup"
+          },
+          {
+            "candidate": "add_members lacks idempotency guard, so re-adding existing member via Group#add hits unique (group_id,user_id) index and raises RecordNotUnique"
+          },
+          {
+            "candidate": "Admin add (and removeMember) is fire-and-forget with no success/error handling, leaving list silently stale on 422, validation or network failures"
+          }
+        ],
+        "falseNegativeList": [
+          {
+            "goldenComment": "The remove_member test uses xhr :put to call the remove_member action, but the route defines delete 'members' => 'groups#remove_member' requiring DELETE method.",
+            "severity": "Medium",
+            "category": "api"
+          },
+          {
+            "goldenComment": "Expected to return a value at the end of function - code paths without explicit returns will return undefined",
+            "severity": "Medium",
+            "category": "bug"
+          }
+        ],
+        "errorList": [],
+        "candidateCount": 7,
+        "goldenCount": 6,
+        "tp": 4,
+        "fp": 4,
+        "fn": 2,
+        "errorCount": 0,
+        "candidatePrecision": 0.5714285714285714,
+        "candidateRecall": 0.6666666666666666
+      }
+    },
+    {
+      "runId": "discourse__8__r3a1__8cfd820e",
+      "caseId": "discourse__8",
+      "sourceUrl": "https://github.com/ai-code-review-evaluation/discourse-graphite/pull/8",
+      "repeatIndex": 3,
+      "attemptIndex": 1,
+      "candidateList": [
+        "Admin member endpoints require params[:group_id] but routes provide params[:id], causing params.require(:group_id) to raise ParameterMissing",
+        "add_members comma-separated handling fails on spaces and duplicates: usernames.split(\",\") is used without strip and re-adding an existing member pushes duplicate GroupUser hitting UNIQUE index",
+        "remove_member bypasses callbacks and counter cache: group.users.delete skips GroupUser callbacks and counter_cache on user_count",
+        "totalPages over-counts exact multiples: uses Math.floor(user_count / limit) + 1 so 100/50 yields 3 instead of 2 leading to empty last page",
+        "members pagination needs clamping: unbounded huge limit and zero/negative limit/offset values go straight to ActiveRecord limit/offset risking DoS or 500",
+        "Public members list has no pagination and silently truncates to first page: only calls findMembers once with default limit 50 so groups over 50 appear truncated"
+      ],
+      "dedupGroupList": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ]
+      ],
+      "dedupFallback": false,
+      "evaluation": {
+        "skipped": false,
+        "truePositiveList": [
+          {
+            "goldenComment": "In the next action, capping the next offset at user_count can produce an empty page (e.g., total equal to limit results in offset == total, showing 2/2 with no members). This can cause confusing UX on the last page.",
+            "severity": "Medium",
+            "category": "bug",
+            "matchedCandidate": "totalPages over-counts exact multiples: uses Math.floor(user_count / limit) + 1 so 100/50 yields 3 instead of 2 leading to empty last page",
+            "confidence": 0.9,
+            "reasoning": "Both flag the same pagination off-by-one causing an empty last page when total is an exact multiple of limit. Candidate's floor+1 totalPages bug directly explains golden's offset==total 2/2 empty-page example."
+          },
+          {
+            "goldenComment": "The `totalPages` calculation using `Math.floor(user_count / limit) + 1` produces an extra page when `user_count` is an exact multiple of `limit`, leading to incorrect pagination. For example, with 100 users and a limit of 50, it reports 3 pages instead of 2, allowing navigation to an empty page.",
+            "severity": "Medium",
+            "category": "bug",
+            "matchedCandidate": "totalPages over-counts exact multiples: uses Math.floor(user_count / limit) + 1 so 100/50 yields 3 instead of 2 leading to empty last page",
+            "confidence": 1,
+            "reasoning": "Candidate identifies identical pagination bug with same formula, same example (100/50 yields 3 vs 2) and same consequence (empty last page)."
+          },
+          {
+            "goldenComment": "The route provides the group's ID in params[:id], but the code attempts to read it from params[:group_id], causing the action to fail. This results in a broken feature when trying to access group memberships.",
+            "severity": "High",
+            "category": "bug",
+            "matchedCandidate": "Admin member endpoints require params[:group_id] but routes provide params[:id], causing params.require(:group_id) to raise ParameterMissing",
+            "confidence": 0.95,
+            "reasoning": "Both describe same param mismatch: route provides params[:id] but code expects params[:group_id], causing failure."
+          }
+        ],
+        "falsePositiveList": [
+          {
+            "candidate": "add_members comma-separated handling fails on spaces and duplicates: usernames.split(\",\") is used without strip and re-adding an existing member pushes duplicate GroupUser hitting UNIQUE index"
+          },
+          {
+            "candidate": "remove_member bypasses callbacks and counter cache: group.users.delete skips GroupUser callbacks and counter_cache on user_count"
+          },
+          {
+            "candidate": "members pagination needs clamping: unbounded huge limit and zero/negative limit/offset values go straight to ActiveRecord limit/offset risking DoS or 500"
+          },
+          {
+            "candidate": "Public members list has no pagination and silently truncates to first page: only calls findMembers once with default limit 50 so groups over 50 appear truncated"
+          }
+        ],
+        "falseNegativeList": [
+          {
+            "goldenComment": " The findMembers() call is now asynchronous and unhandled. The controller may not have member data immediately available, creating a race condition.",
+            "severity": "High",
+            "category": "concurrency"
+          },
+          {
+            "goldenComment": "The remove_member test uses xhr :put to call the remove_member action, but the route defines delete 'members' => 'groups#remove_member' requiring DELETE method.",
+            "severity": "Medium",
+            "category": "api"
+          },
+          {
+            "goldenComment": "Expected to return a value at the end of function - code paths without explicit returns will return undefined",
+            "severity": "Medium",
+            "category": "bug"
+          }
+        ],
+        "errorList": [],
+        "candidateCount": 6,
+        "goldenCount": 6,
+        "tp": 3,
+        "fp": 4,
+        "fn": 3,
+        "errorCount": 0,
+        "candidatePrecision": 0.5,
+        "candidateRecall": 0.5
+      }
+    },
+    {
+      "runId": "grafana__106778__r1a1__b7d88518",
+      "caseId": "grafana__106778",
+      "sourceUrl": "https://github.com/grafana/grafana/pull/106778",
+      "repeatIndex": 1,
+      "attemptIndex": 1,
+      "candidateList": [
+        "Missing `key` on Grafana branch `GrafanaRuleListItem` in filtered list breaks list reconciliation, causing React warnings and potential reuse of DOM/state for the wrong rule"
+      ],
+      "dedupGroupList": [
+        [
+          0
+        ]
+      ],
+      "dedupFallback": false,
+      "evaluation": {
+        "skipped": false,
+        "truePositiveList": [
+          {
+            "goldenComment": "The rendered GrafanaRuleListItem is missing the required key prop for React list items. This can cause rendering issues when the list order changes.",
+            "severity": "Medium",
+            "category": "bug",
+            "matchedCandidate": "Missing `key` on Grafana branch `GrafanaRuleListItem` in filtered list breaks list reconciliation, causing React warnings and potential reuse of DOM/state for the wrong rule",
+            "confidence": 1,
+            "reasoning": "Both identify the same missing key prop on GrafanaRuleListItem causing React list reconciliation/rendering issues."
+          }
+        ],
+        "falsePositiveList": [],
+        "falseNegativeList": [
+          {
+            "goldenComment": "RuleActionsButtons is invoked with only promRule, but SilenceGrafanaRuleDrawer inside RuleActionsButtons still depends on a Grafana Ruler rule being present, so for Grafana rules coming from list views the 'Silence notifications' menu entry (now driven by Grafana Prom abilities) will toggle showSilenceDrawer without ever rendering the drawer. This means clicking 'Silence notifications' for these rules has no visible effect, even when abilities indicate silencing is allowed.",
+            "severity": "High",
+            "category": "bug"
+          }
+        ],
+        "errorList": [],
+        "candidateCount": 1,
+        "goldenCount": 2,
+        "tp": 1,
+        "fp": 0,
+        "fn": 1,
+        "errorCount": 0,
+        "candidatePrecision": 1,
+        "candidateRecall": 0.5
+      }
+    },
+    {
+      "runId": "grafana__106778__r2a1__50dc9abd",
+      "caseId": "grafana__106778",
+      "sourceUrl": "https://github.com/grafana/grafana/pull/106778",
+      "repeatIndex": 2,
+      "attemptIndex": 1,
+      "candidateList": [
+        "Prom-only item advertises pause/silence/delete actions that can never run: GrafanaRuleListItem passes only promRule to RuleActionsButtons, but pause and delete rendering require rulerRule and the silence drawer only renders when rulerRule is an alerting rule, so silence click sets state with no drawer and pause/delete never appear",
+        "Grafana prom branch grants Duplicate even for non-Grafana rules: when promRule is a cloud rule the call falls back to skipToken -> undefined, but useAllGrafanaPromRuleAbilities(undefined) still returns Duplicate as supported with global Grafana create permission, so a user with only Grafana create rights sees Duplicate on a Mimir/Loki rule",
+        "Grafana filter result missing React key: the grafana branch renders GrafanaRuleListItem without key={key} while datasource and unknown branches set it, causing React to reuse wrong item state when filter results change or paginate"
+      ],
+      "dedupGroupList": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "dedupFallback": false,
+      "evaluation": {
+        "skipped": false,
+        "truePositiveList": [
+          {
+            "goldenComment": "The rendered GrafanaRuleListItem is missing the required key prop for React list items. This can cause rendering issues when the list order changes.",
+            "severity": "Medium",
+            "category": "bug",
+            "matchedCandidate": "Grafana filter result missing React key: the grafana branch renders GrafanaRuleListItem without key={key} while datasource and unknown branches set it, causing React to reuse wrong item state when filter results change or paginate",
+            "confidence": 1,
+            "reasoning": "Both identify the same bug: GrafanaRuleListItem rendered without key prop, causing React rendering/state reuse issues when list changes."
+          },
+          {
+            "goldenComment": "RuleActionsButtons is invoked with only promRule, but SilenceGrafanaRuleDrawer inside RuleActionsButtons still depends on a Grafana Ruler rule being present, so for Grafana rules coming from list views the 'Silence notifications' menu entry (now driven by Grafana Prom abilities) will toggle showSilenceDrawer without ever rendering the drawer. This means clicking 'Silence notifications' for these rules has no visible effect, even when abilities indicate silencing is allowed.",
+            "severity": "High",
+            "category": "bug",
+            "matchedCandidate": "Prom-only item advertises pause/silence/delete actions that can never run: GrafanaRuleListItem passes only promRule to RuleActionsButtons, but pause and delete rendering require rulerRule and the silence drawer only renders when rulerRule is an alerting rule, so silence click sets state with no drawer and pause/delete never appear",
+            "confidence": 0.95,
+            "reasoning": "Both describe the same bug: RuleActionsButtons invoked with only promRule allows Silence click to set showSilenceDrawer state, but drawer requires rulerRule so never renders, making silence a no-op."
+          }
+        ],
+        "falsePositiveList": [
+          {
+            "candidate": "Grafana prom branch grants Duplicate even for non-Grafana rules: when promRule is a cloud rule the call falls back to skipToken -> undefined, but useAllGrafanaPromRuleAbilities(undefined) still returns Duplicate as supported with global Grafana create permission, so a user with only Grafana create rights sees Duplicate on a Mimir/Loki rule"
+          }
+        ],
+        "falseNegativeList": [],
+        "errorList": [],
+        "candidateCount": 3,
+        "goldenCount": 2,
+        "tp": 2,
+        "fp": 1,
+        "fn": 0,
+        "errorCount": 0,
+        "candidatePrecision": 0.6666666666666666,
+        "candidateRecall": 1
+      }
+    },
+    {
+      "runId": "grafana__106778__r3a1__1598d0ca",
+      "caseId": "grafana__106778",
+      "sourceUrl": "https://github.com/grafana/grafana/pull/106778",
+      "repeatIndex": 3,
+      "attemptIndex": 1,
+      "candidateList": [
+        "Prom-only list item leaves Pause/Delete/Silence unreachable in public/app/features/alerting/unified/rule-list/GrafanaRuleListItem.tsx line 47: only promRule is passed to RuleActionsButtons, so Pause/Delete branches requiring rulerRule never render and Silence drawer requiring rulerRuleType check never mounts even when prom abilities allow them",
+        "Missing key on grafana branch in public/app/features/alerting/unified/rule-list/FilterView.tsx line 157: grafana case returns GrafanaRuleListItem without key={key} unlike datasource and unknown branches, causing React warnings and potential reuse of wrong item state on filter change or pagination",
+        "skipToken/undefined still reports Duplicate as supported in public/app/features/alerting/unified/hooks/useAbilities.ts line 313: with rule undefined, Duplicate becomes supported via Grafana create permission alone, allowing cloud rule to show Duplicate without cloud create permission when OR-combined in AlertRuleMenu"
+      ],
+      "dedupGroupList": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "dedupFallback": false,
+      "evaluation": {
+        "skipped": false,
+        "truePositiveList": [
+          {
+            "goldenComment": "The rendered GrafanaRuleListItem is missing the required key prop for React list items. This can cause rendering issues when the list order changes.",
+            "severity": "Medium",
+            "category": "bug",
+            "matchedCandidate": "Missing key on grafana branch in public/app/features/alerting/unified/rule-list/FilterView.tsx line 157: grafana case returns GrafanaRuleListItem without key={key} unlike datasource and unknown branches, causing React warnings and potential reuse of wrong item state on filter change or pagination",
+            "confidence": 1,
+            "reasoning": "Both identify the same missing key prop on GrafanaRuleListItem causing React rendering/state issues."
+          },
+          {
+            "goldenComment": "RuleActionsButtons is invoked with only promRule, but SilenceGrafanaRuleDrawer inside RuleActionsButtons still depends on a Grafana Ruler rule being present, so for Grafana rules coming from list views the 'Silence notifications' menu entry (now driven by Grafana Prom abilities) will toggle showSilenceDrawer without ever rendering the drawer. This means clicking 'Silence notifications' for these rules has no visible effect, even when abilities indicate silencing is allowed.",
+            "severity": "High",
+            "category": "bug",
+            "matchedCandidate": "Prom-only list item leaves Pause/Delete/Silence unreachable in public/app/features/alerting/unified/rule-list/GrafanaRuleListItem.tsx line 47: only promRule is passed to RuleActionsButtons, so Pause/Delete branches requiring rulerRule never render and Silence drawer requiring rulerRuleType check never mounts even when prom abilities allow them",
+            "confidence": 0.95,
+            "reasoning": "Both identify same root cause and symptom: RuleActionsButtons receives only promRule, so Silence drawer requiring rulerRule never mounts/renders even when prom abilities allow it, making 'Silence notifications' a no-op."
+          }
+        ],
+        "falsePositiveList": [
+          {
+            "candidate": "skipToken/undefined still reports Duplicate as supported in public/app/features/alerting/unified/hooks/useAbilities.ts line 313: with rule undefined, Duplicate becomes supported via Grafana create permission alone, allowing cloud rule to show Duplicate without cloud create permission when OR-combined in AlertRuleMenu"
+          }
+        ],
+        "falseNegativeList": [],
+        "errorList": [],
+        "candidateCount": 3,
+        "goldenCount": 2,
+        "tp": 2,
+        "fp": 1,
+        "fn": 0,
+        "errorCount": 0,
+        "candidatePrecision": 0.6666666666666666,
+        "candidateRecall": 1
+      }
+    },
+    {
+      "runId": "keycloak__37634__r1a1__d83bc27c",
+      "caseId": "keycloak__37634",
+      "sourceUrl": "https://github.com/keycloak/keycloak/pull/37634",
+      "repeatIndex": 1,
+      "attemptIndex": 1,
+      "candidateList": [
+        "Duplicate null-check validates grantType twice and never checks rawTokenId, allowing null rawTokenId to pass construction and produce corrupt token ID with literal \"null\" suffix in encodeTokenId",
+        "isAccessTokenId logic is inverted and grant slice is off-by-one - returns false when grant shortcut matches, grant occupies last 2 chars of 6-char prefix so slice should be substring(4,6) not (3,5), missing length guard before substring",
+        "Adding abstract String getShortcut() breaks existing OAuth2GrantTypeFactory SPI implementations causing compile failure and AbstractMethodError, should provide default method returning UNKNOWN or derivation from getId()"
+      ],
+      "dedupGroupList": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "dedupFallback": false,
+      "evaluation": {
+        "skipped": false,
+        "truePositiveList": [
+          {
+            "goldenComment": "In AccessTokenContext constructor, the fourth Objects.requireNonNull validates grantType twice instead of validating rawTokenId, allowing null rawTokenId values to pass validation.",
+            "severity": "Critical",
+            "category": "bug",
+            "matchedCandidate": "Duplicate null-check validates grantType twice and never checks rawTokenId, allowing null rawTokenId to pass construction and produce corrupt token ID with literal \"null\" suffix in encodeTokenId",
+            "confidence": 1,
+            "reasoning": "Both identify the same bug: AccessTokenContext constructor checks grantType twice with requireNonNull and never validates rawTokenId, allowing null to pass."
+          },
+          {
+            "goldenComment": "In isAccessTokenId, the substring for the grant shortcut and the equality check look inverted: the grant shortcut occupies indices 4–5 (substring(4,6)), and a match should return true (combined with UUID check), not false.",
+            "severity": "High",
+            "category": "bug",
+            "matchedCandidate": "isAccessTokenId logic is inverted and grant slice is off-by-one - returns false when grant shortcut matches, grant occupies last 2 chars of 6-char prefix so slice should be substring(4,6) not (3,5), missing length guard before substring",
+            "confidence": 0.95,
+            "reasoning": "Both identify the same inverted equality check and off-by-one slice in isAccessTokenId requiring substring(4,6) instead of (3,5)"
+          }
+        ],
+        "falsePositiveList": [
+          {
+            "candidate": "Adding abstract String getShortcut() breaks existing OAuth2GrantTypeFactory SPI implementations causing compile failure and AbstractMethodError, should provide default method returning UNKNOWN or derivation from getId()"
+          }
+        ],
+        "falseNegativeList": [
+          {
+            "goldenComment": "Javadoc mentions \"usually like 3-letters shortcut\" but some implementations use 2-letter shortcuts (\"ac\", \"cc\", \"rt\", \"te\", \"pc\", \"ci\", \"ro\"). Consider updating documentation to reflect actual usage pattern.",
+            "severity": "Low",
+            "category": "doc_defect"
+          },
+          {
+            "goldenComment": " Catching generic RuntimeException is too broad. The implementation throws IllegalArgumentException specifically - catch that instead for more precise testing.",
+            "severity": "Low",
+            "category": "bug"
+          }
+        ],
+        "errorList": [],
+        "candidateCount": 3,
+        "goldenCount": 4,
+        "tp": 2,
+        "fp": 1,
+        "fn": 2,
+        "errorCount": 0,
+        "candidatePrecision": 0.6666666666666666,
+        "candidateRecall": 0.5
+      }
+    },
+    {
+      "runId": "keycloak__37634__r2a1__824c0652",
+      "caseId": "keycloak__37634",
+      "sourceUrl": "https://github.com/keycloak/keycloak/pull/37634",
+      "repeatIndex": 2,
+      "attemptIndex": 1,
+      "candidateList": [
+        "Inverted grant matcher logic returns false when shortcut equals expected value and uses wrong substring indices substring(3,5) instead of substring(4,6) for grant extraction, with missing null/length guard before substring",
+        "Duplicate grantType null check leaves rawTokenId unchecked, allowing null to pass construction and cause corrupt encoded ID or downstream NPE instead of failing fast",
+        "New getShortcut() SPI method has no default implementation, breaking existing third-party OAuth2GrantTypeFactory providers with AbstractMethodError/NoSuchMethodError"
+      ],
+      "dedupGroupList": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "dedupFallback": false,
+      "evaluation": {
+        "skipped": false,
+        "truePositiveList": [
+          {
+            "goldenComment": "In AccessTokenContext constructor, the fourth Objects.requireNonNull validates grantType twice instead of validating rawTokenId, allowing null rawTokenId values to pass validation.",
+            "severity": "Critical",
+            "category": "bug",
+            "matchedCandidate": "Duplicate grantType null check leaves rawTokenId unchecked, allowing null to pass construction and cause corrupt encoded ID or downstream NPE instead of failing fast",
+            "confidence": 1,
+            "reasoning": "Both identify duplicate grantType null-check in AccessTokenContext constructor that leaves rawTokenId unvalidated, allowing null to pass."
+          },
+          {
+            "goldenComment": "In isAccessTokenId, the substring for the grant shortcut and the equality check look inverted: the grant shortcut occupies indices 4–5 (substring(4,6)), and a match should return true (combined with UUID check), not false.",
+            "severity": "High",
+            "category": "bug",
+            "matchedCandidate": "Inverted grant matcher logic returns false when shortcut equals expected value and uses wrong substring indices substring(3,5) instead of substring(4,6) for grant extraction, with missing null/length guard before substring",
+            "confidence": 0.95,
+            "reasoning": "Candidate identifies same two faults as golden: inverted equality returning false on match and wrong substring indices 3,5 vs correct 4,6. Extra null-guard note is additional but same core bug."
+          }
+        ],
+        "falsePositiveList": [
+          {
+            "candidate": "New getShortcut() SPI method has no default implementation, breaking existing third-party OAuth2GrantTypeFactory providers with AbstractMethodError/NoSuchMethodError"
+          }
+        ],
+        "falseNegativeList": [
+          {
+            "goldenComment": "Javadoc mentions \"usually like 3-letters shortcut\" but some implementations use 2-letter shortcuts (\"ac\", \"cc\", \"rt\", \"te\", \"pc\", \"ci\", \"ro\"). Consider updating documentation to reflect actual usage pattern.",
+            "severity": "Low",
+            "category": "doc_defect"
+          },
+          {
+            "goldenComment": " Catching generic RuntimeException is too broad. The implementation throws IllegalArgumentException specifically - catch that instead for more precise testing.",
+            "severity": "Low",
+            "category": "bug"
+          }
+        ],
+        "errorList": [],
+        "candidateCount": 3,
+        "goldenCount": 4,
+        "tp": 2,
+        "fp": 1,
+        "fn": 2,
+        "errorCount": 0,
+        "candidatePrecision": 0.6666666666666666,
+        "candidateRecall": 0.5
+      }
+    },
+    {
+      "runId": "keycloak__37634__r3a1__6a02bce3",
+      "caseId": "keycloak__37634",
+      "sourceUrl": "https://github.com/keycloak/keycloak/pull/37634",
+      "repeatIndex": 3,
+      "attemptIndex": 1,
+      "candidateList": [
+        "Grant check is inverted and reads wrong slice: substring(3,5) does not match the 6-char session(0,2)+token(2,4)+grant(4,6) layout, returning false when shortcut equals means correct tokens fail and wrong-grant tokens pass, and missing length guard so short prefixes throw instead of returning false",
+        "Copy-paste null check leaves rawTokenId unvalidated: second null check still validates grantType instead of rawTokenId, so null rawTokenId passes construction and later encodes as `:null`, breaking lookup and decode round-trip",
+        "Adding getShortcut() as abstract method breaks every existing third-party OAuth2GrantTypeFactory at compile time and with AbstractMethodError at runtime when postInit calls it; needs default implementation and validation of non-null 2-char shortcuts in postInit",
+        "grantType is snapshotted in constructor but setFormParams never refreshes it, so callers that re-target form params keep stale getGrantType() and encoder emits wrong 2-char suffix; needs sync in setFormParams or lazy computation, null-guard for formParams, and restore or document removed copy constructor"
+      ],
+      "dedupGroupList": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ],
+      "dedupFallback": false,
+      "evaluation": {
+        "skipped": false,
+        "truePositiveList": [
+          {
+            "goldenComment": "In AccessTokenContext constructor, the fourth Objects.requireNonNull validates grantType twice instead of validating rawTokenId, allowing null rawTokenId values to pass validation.",
+            "severity": "Critical",
+            "category": "bug",
+            "matchedCandidate": "Copy-paste null check leaves rawTokenId unvalidated: second null check still validates grantType instead of rawTokenId, so null rawTokenId passes construction and later encodes as `:null`, breaking lookup and decode round-trip",
+            "confidence": 1,
+            "reasoning": "Both identify duplicate requireNonNull on grantType instead of rawTokenId in AccessTokenContext constructor, allowing null rawTokenId to pass validation."
+          },
+          {
+            "goldenComment": "In isAccessTokenId, the substring for the grant shortcut and the equality check look inverted: the grant shortcut occupies indices 4–5 (substring(4,6)), and a match should return true (combined with UUID check), not false.",
+            "severity": "High",
+            "category": "bug",
+            "matchedCandidate": "Grant check is inverted and reads wrong slice: substring(3,5) does not match the 6-char session(0,2)+token(2,4)+grant(4,6) layout, returning false when shortcut equals means correct tokens fail and wrong-grant tokens pass, and missing length guard so short prefixes throw instead of returning false",
+            "confidence": 0.95,
+            "reasoning": "Both identify same bug in isAccessTokenId: wrong grant slice substring(3,5) instead of (4,6) per 0,2+2,4+4,6 layout, and inverted equality returning false on match so valid tokens fail."
+          }
+        ],
+        "falsePositiveList": [
+          {
+            "candidate": "Adding getShortcut() as abstract method breaks every existing third-party OAuth2GrantTypeFactory at compile time and with AbstractMethodError at runtime when postInit calls it; needs default implementation and validation of non-null 2-char shortcuts in postInit"
+          },
+          {
+            "candidate": "grantType is snapshotted in constructor but setFormParams never refreshes it, so callers that re-target form params keep stale getGrantType() and encoder emits wrong 2-char suffix; needs sync in setFormParams or lazy computation, null-guard for formParams, and restore or document removed copy constructor"
+          }
+        ],
+        "falseNegativeList": [
+          {
+            "goldenComment": "Javadoc mentions \"usually like 3-letters shortcut\" but some implementations use 2-letter shortcuts (\"ac\", \"cc\", \"rt\", \"te\", \"pc\", \"ci\", \"ro\"). Consider updating documentation to reflect actual usage pattern.",
+            "severity": "Low",
+            "category": "doc_defect"
+          },
+          {
+            "goldenComment": " Catching generic RuntimeException is too broad. The implementation throws IllegalArgumentException specifically - catch that instead for more precise testing.",
+            "severity": "Low",
+            "category": "bug"
+          }
+        ],
+        "errorList": [],
+        "candidateCount": 4,
+        "goldenCount": 4,
+        "tp": 2,
+        "fp": 2,
+        "fn": 2,
+        "errorCount": 0,
+        "candidatePrecision": 0.5,
+        "candidateRecall": 0.5
+      }
+    },
+    {
+      "runId": "sentry__2__r1a1__46d26e77",
+      "caseId": "sentry__2",
+      "sourceUrl": "https://github.com/ai-code-review-evaluation/sentry-greptile/pull/2",
+      "repeatIndex": 1,
+      "attemptIndex": 1,
+      "candidateList": [
+        "Negative cursor offset from Cursor.from_string is passed directly to queryset slicing in paginator.py, causing Django AssertionError and 500 instead of BadPaginationError 400",
+        "OptimizedCursorPaginator uses math.floor on raw attribute which raises TypeError for datetime ordering and never converts cursor values back to datetimes, breaking optimized pagination path",
+        "Switching Redis span-buf keys from SET to ZSET with zcard/zunionstore/zpopmin/zadd/zscan with no migration causes WRONGTYPE errors on in-flight keys, stalling or dropping segments",
+        "Optimized pagination gate uses is_superuser or member.has_global_access instead of is_active_superuser, allowing non-admins and risking AttributeError when organization_context.member is None",
+        "Direct indexing of val[end_timestamp_precise] raises KeyError for spans missing that field, aborting process_spans for entire batch as poison pill",
+        "Oversized segments silently truncated to newest 1000 via zpopmin with no metric or log, hardcoded limit diverges from max_segment_spans 1001, and evicted root still leaves hrs flag set"
+      ],
+      "dedupGroupList": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ]
+      ],
+      "dedupFallback": false,
+      "evaluation": {
+        "skipped": false,
+        "truePositiveList": [
+          {
+            "goldenComment": "OptimizedCursorPaginator's negative-offset branch in get_result() passes cursor.offset directly as start_offset to queryset slicing when enable_advanced_features is True and cursor.offset < 0.",
+            "severity": "Critical",
+            "category": "bug",
+            "matchedCandidate": "Negative cursor offset from Cursor.from_string is passed directly to queryset slicing in paginator.py, causing Django AssertionError and 500 instead of BadPaginationError 400",
+            "confidence": 0.95,
+            "reasoning": "Both describe negative cursor.offset passed directly to queryset slicing in paginator.py, causing invalid slice. Candidate matches golden's negative-offset branch issue."
+          },
+          {
+            "goldenComment": "In BasePaginator.get_result(), when cursor.is_prev is True, it sets start_offset = offset without clamping, allowing negative offset values to be passed to queryset slicing.",
+            "severity": "High",
+            "category": "bug",
+            "matchedCandidate": "Negative cursor offset from Cursor.from_string is passed directly to queryset slicing in paginator.py, causing Django AssertionError and 500 instead of BadPaginationError 400",
+            "confidence": 0.9,
+            "reasoning": "Both describe the same bug: negative cursor offset reaches queryset slicing in paginator.py without clamping/validation. Golden specifies is_prev path in get_result() sets start_offset=offset, candidate describes same flow from Cursor.from_string to slicing."
+          },
+          {
+            "goldenComment": "OptimizedCursorPaginator.get_item_key uses floor/ceil on a datetime key (order_by='-datetime'), causing TypeError.",
+            "severity": "High",
+            "category": "bug",
+            "matchedCandidate": "OptimizedCursorPaginator uses math.floor on raw attribute which raises TypeError for datetime ordering and never converts cursor values back to datetimes, breaking optimized pagination path",
+            "confidence": 0.98,
+            "reasoning": "Both identify the same bug: OptimizedCursorPaginator applying floor/ceil to datetime key causes TypeError."
+          },
+          {
+            "goldenComment": "Accessing .has_global_access on organization_context.member can raise an AttributeError when organization_context is None, particularly for non-superuser non-member users.",
+            "severity": "High",
+            "category": "bug",
+            "matchedCandidate": "Optimized pagination gate uses is_superuser or member.has_global_access instead of is_active_superuser, allowing non-admins and risking AttributeError when organization_context.member is None",
+            "confidence": 0.9,
+            "reasoning": "Both flag AttributeError risk when accessing has_global_access on organization_context/member chain due to None, same underlying null-dereference bug."
+          }
+        ],
+        "falsePositiveList": [
+          {
+            "candidate": "Switching Redis span-buf keys from SET to ZSET with zcard/zunionstore/zpopmin/zadd/zscan with no migration causes WRONGTYPE errors on in-flight keys, stalling or dropping segments"
+          },
+          {
+            "candidate": "Direct indexing of val[end_timestamp_precise] raises KeyError for spans missing that field, aborting process_spans for entire batch as poison pill"
+          },
+          {
+            "candidate": "Oversized segments silently truncated to newest 1000 via zpopmin with no metric or log, hardcoded limit diverges from max_segment_spans 1001, and evicted root still leaves hrs flag set"
+          }
+        ],
+        "falseNegativeList": [],
+        "errorList": [],
+        "candidateCount": 6,
+        "goldenCount": 4,
+        "tp": 4,
+        "fp": 3,
+        "fn": 0,
+        "errorCount": 0,
+        "candidatePrecision": 0.6666666666666666,
+        "candidateRecall": 1
+      }
+    },
+    {
+      "runId": "sentry__2__r2a1__db60c2a8",
+      "caseId": "sentry__2",
+      "sourceUrl": "https://github.com/ai-code-review-evaluation/sentry-greptile/pull/2",
+      "repeatIndex": 2,
+      "attemptIndex": 1,
+      "candidateList": [
+        "Negative offset slicing allows crafted cursor to crash pagination: paginator.py line 877 sets start_offset to negative cursor.offset and slices queryset[start_offset:stop], causing Django ValueError and unhandled 500",
+        "Optimized paginator mishandles datetime keys: get_item_key at line 840 calls int(math.floor(value)) on datetime raising TypeError, and value_from_cursor at line 843 returns raw int instead of datetime.fromtimestamp conversion like DateTimePaginator",
+        "BasePaginator partial clamp breaks prev cursors and trim logic: line 182 clamps forward cursors with max(0, offset) but prev cursors still pass raw negative offset to slicing causing ValueError, and len(results) == offset + limit + extra check uses raw offset",
+        "ZUNIONSTORE SUM corrupts scores on duplicates: add-buffer.lua line 47 merges use zunionstore without AGGREGATE option defaulting to SUM, doubling timestamps for duplicate members and breaking ordering and zpopmin trim",
+        "SET to ZSET reuse breaks rolling deploy on old keys: add-buffer.lua line 46 calls ZSET commands on span-buf:s:* keys that were previously SETs, raising WRONGTYPE and failing Lua script until old keys expire"
+      ],
+      "dedupGroupList": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ]
+      ],
+      "dedupFallback": false,
+      "evaluation": {
+        "skipped": false,
+        "truePositiveList": [
+          {
+            "goldenComment": "OptimizedCursorPaginator's negative-offset branch in get_result() passes cursor.offset directly as start_offset to queryset slicing when enable_advanced_features is True and cursor.offset < 0.",
+            "severity": "Critical",
+            "category": "bug",
+            "matchedCandidate": "Negative offset slicing allows crafted cursor to crash pagination: paginator.py line 877 sets start_offset to negative cursor.offset and slices queryset[start_offset:stop], causing Django ValueError and unhandled 500",
+            "confidence": 0.95,
+            "reasoning": "Both identify the same bug: negative cursor.offset passed directly as start_offset to queryset slicing in get_result(), causing crash/ValueError."
+          },
+          {
+            "goldenComment": "In BasePaginator.get_result(), when cursor.is_prev is True, it sets start_offset = offset without clamping, allowing negative offset values to be passed to queryset slicing.",
+            "severity": "High",
+            "category": "bug",
+            "matchedCandidate": "Negative offset slicing allows crafted cursor to crash pagination: paginator.py line 877 sets start_offset to negative cursor.offset and slices queryset[start_offset:stop], causing Django ValueError and unhandled 500",
+            "confidence": 0.95,
+            "reasoning": "Both describe the same bug: negative start_offset passed to queryset slicing in BasePaginator.get_result() when handling prev cursor, causing invalid slicing."
+          },
+          {
+            "goldenComment": "OptimizedCursorPaginator.get_item_key uses floor/ceil on a datetime key (order_by='-datetime'), causing TypeError.",
+            "severity": "High",
+            "category": "bug",
+            "matchedCandidate": "Optimized paginator mishandles datetime keys: get_item_key at line 840 calls int(math.floor(value)) on datetime raising TypeError, and value_from_cursor at line 843 returns raw int instead of datetime.fromtimestamp conversion like DateTimePaginator",
+            "confidence": 0.98,
+            "reasoning": "Both identify same bug: get_item_key applying floor/ceil to datetime key causes TypeError."
+          }
+        ],
+        "falsePositiveList": [
+          {
+            "candidate": "BasePaginator partial clamp breaks prev cursors and trim logic: line 182 clamps forward cursors with max(0, offset) but prev cursors still pass raw negative offset to slicing causing ValueError, and len(results) == offset + limit + extra check uses raw offset"
+          },
+          {
+            "candidate": "ZUNIONSTORE SUM corrupts scores on duplicates: add-buffer.lua line 47 merges use zunionstore without AGGREGATE option defaulting to SUM, doubling timestamps for duplicate members and breaking ordering and zpopmin trim"
+          },
+          {
+            "candidate": "SET to ZSET reuse breaks rolling deploy on old keys: add-buffer.lua line 46 calls ZSET commands on span-buf:s:* keys that were previously SETs, raising WRONGTYPE and failing Lua script until old keys expire"
+          }
+        ],
+        "falseNegativeList": [
+          {
+            "goldenComment": "Accessing .has_global_access on organization_context.member can raise an AttributeError when organization_context is None, particularly for non-superuser non-member users.",
+            "severity": "High",
+            "category": "bug"
+          }
+        ],
+        "errorList": [],
+        "candidateCount": 5,
+        "goldenCount": 4,
+        "tp": 3,
+        "fp": 3,
+        "fn": 1,
+        "errorCount": 0,
+        "candidatePrecision": 0.6,
+        "candidateRecall": 0.75
+      }
+    },
+    {
+      "runId": "sentry__2__r3a1__2f70e3a9",
+      "caseId": "sentry__2",
+      "sourceUrl": "https://github.com/ai-code-review-evaluation/sentry-greptile/pull/2",
+      "repeatIndex": 3,
+      "attemptIndex": 1,
+      "candidateList": [
+        "Negative user-controlled offset reaches queryset slicing in src/sentry/api/paginator.py line 872 where cursor.offset < 0 is assigned to start_offset and sliced, with same unclamped offset gap in BasePaginator line ~182, causing AssertionError / 500s",
+        "Integer key logic used for datetime ordering in src/sentry/api/paginator.py line 840 where OptimizedCursorPaginator.get_item_key does int(math.floor(value)) on datetime value from order_by=\"-datetime\", causing TypeError or mis-filtering",
+        "Client-controlled flag selects unsafe paginator in src/sentry/api/endpoints/organization_auditlogs.py line 71 where request.GET optimized_pagination and broad has_global_access opt into OptimizedCursorPaginator with enable_advanced_features=True",
+        "Direct dict access on external Kafka payload val[\"end_timestamp_precise\"] in src/sentry/spans/consumers/process/factory.py line 139 raises KeyError and fails entire batch if field missing",
+        "Span-count guard removed on flush path in src/sentry/spans/buffer.py line 449 with unbounded extend and silent truncation via zpopmin in add-buffer.lua, leaving max_segment_spans config dead and diverged from hardcoded 1000"
+      ],
+      "dedupGroupList": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ]
+      ],
+      "dedupFallback": false,
+      "evaluation": {
+        "skipped": false,
+        "truePositiveList": [
+          {
+            "goldenComment": "OptimizedCursorPaginator's negative-offset branch in get_result() passes cursor.offset directly as start_offset to queryset slicing when enable_advanced_features is True and cursor.offset < 0.",
+            "severity": "Critical",
+            "category": "bug",
+            "matchedCandidate": "Negative user-controlled offset reaches queryset slicing in src/sentry/api/paginator.py line 872 where cursor.offset < 0 is assigned to start_offset and sliced, with same unclamped offset gap in BasePaginator line ~182, causing AssertionError / 500s",
+            "confidence": 0.95,
+            "reasoning": "Both describe the same bug: negative cursor.offset assigned directly to start_offset and used for queryset slicing in paginator."
+          },
+          {
+            "goldenComment": "In BasePaginator.get_result(), when cursor.is_prev is True, it sets start_offset = offset without clamping, allowing negative offset values to be passed to queryset slicing.",
+            "severity": "High",
+            "category": "bug",
+            "matchedCandidate": "Negative user-controlled offset reaches queryset slicing in src/sentry/api/paginator.py line 872 where cursor.offset < 0 is assigned to start_offset and sliced, with same unclamped offset gap in BasePaginator line ~182, causing AssertionError / 500s",
+            "confidence": 0.95,
+            "reasoning": "Both describe the same bug: unclamped negative offset in BasePaginator being passed to queryset slicing. Candidate explicitly notes 'same unclamped offset gap in BasePaginator line ~182', matching golden's is_prev start_offset=offset without clamping."
+          },
+          {
+            "goldenComment": "OptimizedCursorPaginator.get_item_key uses floor/ceil on a datetime key (order_by='-datetime'), causing TypeError.",
+            "severity": "High",
+            "category": "bug",
+            "matchedCandidate": "Integer key logic used for datetime ordering in src/sentry/api/paginator.py line 840 where OptimizedCursorPaginator.get_item_key does int(math.floor(value)) on datetime value from order_by=\"-datetime\", causing TypeError or mis-filtering",
+            "confidence": 1,
+            "reasoning": "Both describe the same bug: OptimizedCursorPaginator.get_item_key applying floor/ceil integer logic to a datetime value from order_by='-datetime', causing TypeError."
+          }
+        ],
+        "falsePositiveList": [
+          {
+            "candidate": "Client-controlled flag selects unsafe paginator in src/sentry/api/endpoints/organization_auditlogs.py line 71 where request.GET optimized_pagination and broad has_global_access opt into OptimizedCursorPaginator with enable_advanced_features=True"
+          },
+          {
+            "candidate": "Direct dict access on external Kafka payload val[\"end_timestamp_precise\"] in src/sentry/spans/consumers/process/factory.py line 139 raises KeyError and fails entire batch if field missing"
+          },
+          {
+            "candidate": "Span-count guard removed on flush path in src/sentry/spans/buffer.py line 449 with unbounded extend and silent truncation via zpopmin in add-buffer.lua, leaving max_segment_spans config dead and diverged from hardcoded 1000"
+          }
+        ],
+        "falseNegativeList": [
+          {
+            "goldenComment": "Accessing .has_global_access on organization_context.member can raise an AttributeError when organization_context is None, particularly for non-superuser non-member users.",
+            "severity": "High",
+            "category": "bug"
+          }
+        ],
+        "errorList": [],
+        "candidateCount": 5,
+        "goldenCount": 4,
+        "tp": 3,
+        "fp": 3,
+        "fn": 1,
+        "errorCount": 0,
+        "candidatePrecision": 0.6,
+        "candidateRecall": 0.75
+      }
+    }
+  ],
+  "missingRunIdList": [],
+  "timedOutRunIdList": [],
+  "primary": {
+    "strict": {
+      "precision": 0.65,
+      "recall": 0.65,
+      "f1": 0.65,
+      "fbeta": 0.6500000000000001,
+      "tp": 13,
+      "fp": 7,
+      "fn": 7,
+      "attemptCount": 5
+    },
+    "core": {
+      "precision": 0.65,
+      "recall": 0.6190476190476191,
+      "f1": 0.6341463414634146,
+      "fbeta": 0.625,
+      "tp": 13,
+      "fp": 7,
+      "fn": 8,
+      "attemptCount": 5
+    },
+    "all": {
+      "precision": 0.65,
+      "recall": 0.5909090909090909,
+      "f1": 0.6190476190476191,
+      "fbeta": 0.6018518518518519,
+      "tp": 13,
+      "fp": 7,
+      "fn": 9,
+      "attemptCount": 5
+    }
+  },
+  "pooled": {
+    "strict": {
+      "precision": 0.5492957746478874,
+      "recall": 0.65,
+      "f1": 0.5954198473282443,
+      "fbeta": 0.6270096463022509,
+      "tp": 39,
+      "fp": 32,
+      "fn": 21,
+      "attemptCount": 15
+    },
+    "core": {
+      "precision": 0.5492957746478874,
+      "recall": 0.6190476190476191,
+      "f1": 0.582089552238806,
+      "fbeta": 0.6037151702786379,
+      "tp": 39,
+      "fp": 32,
+      "fn": 24,
+      "attemptCount": 15
+    },
+    "all": {
+      "precision": 0.5492957746478874,
+      "recall": 0.5909090909090909,
+      "f1": 0.5693430656934306,
+      "fbeta": 0.5820895522388061,
+      "tp": 39,
+      "fp": 32,
+      "fn": 27,
+      "attemptCount": 15
+    }
+  }
+}

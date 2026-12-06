@@ -22,5 +22,6 @@ Each folder under `result/` is one published batch. Open a batch for the grouped
 
 | Batch | Started | Profile | Model | Code | Completed | Median | Core score |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| [quick-r3-878](result/quick-r3-878/) | 2026-12-06 07:03 | quick | openai / muse-spark-1.3-contributor | da99455ac550 | 15 / 15 | 5.7 min | 62.5% |
 | [full-842](result/full-842/) | 2026-11-22 12:27 | full | openai / deepseek-v4.1-flash | 9686b1cb1914 | 49 / 50 | 63.4 min | 48.7% |
 | [full-790](result/full-790/) | 2026-11-02 12:06 | full | openai / muse-spark-1.3-contributor | 05017bf5ce9e | 146 / 150 | 6.4 min | 48.4% |

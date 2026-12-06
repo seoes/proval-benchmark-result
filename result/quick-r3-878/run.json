@@ -1,0 +1,70 @@
+{
+  "type": "batch",
+  "batchId": "quick-r3-878",
+  "profileName": "quick",
+  "repeatCount": 3,
+  "seed": 42,
+  "caseIdList": [
+    "cal_dot_com__10967",
+    "discourse__8",
+    "grafana__106778",
+    "keycloak__37634",
+    "sentry__2"
+  ],
+  "setting": {
+    "language": "English",
+    "inlineReview": true,
+    "userPrompt": "",
+    "reasoningEffort": null,
+    "llmConcurrency": 8,
+    "caseConcurrency": 3,
+    "timeoutSecond": 600
+  },
+  "manifestHash": "0ede2551a94dc4144cd0d5bc6e4141676c7433f5b5f09d3697d127884b697ba6",
+  "profileHash": "eb933c244095190ad245b52ecab4ca831cf17a52c9ff8f348e190ade81efa99b",
+  "sourceStateHash": "b4e8126318e6ec957075833b4855c1136b4a5029e1e03a713e159035b2bc7841",
+  "bunVersion": "1.3.11",
+  "modelName": "muse-spark-1.3-contributor",
+  "modelProvider": "openai",
+  "caseInfoList": [
+    {
+      "caseId": "cal_dot_com__10967",
+      "project": "cal_dot_com",
+      "addedLineCount": 368,
+      "deletedLineCount": 216,
+      "changedFileCount": 22
+    },
+    {
+      "caseId": "discourse__8",
+      "project": "discourse",
+      "addedLineCount": 389,
+      "deletedLineCount": 283,
+      "changedFileCount": 16
+    },
+    {
+      "caseId": "grafana__106778",
+      "project": "grafana",
+      "addedLineCount": 542,
+      "deletedLineCount": 418,
+      "changedFileCount": 14
+    },
+    {
+      "caseId": "keycloak__37634",
+      "project": "keycloak",
+      "addedLineCount": 722,
+      "deletedLineCount": 26,
+      "changedFileCount": 28
+    },
+    {
+      "caseId": "sentry__2",
+      "project": "sentry",
+      "addedLineCount": 183,
+      "deletedLineCount": 29,
+      "changedFileCount": 9
+    }
+  ],
+  "startedAt": "2026-12-06T07:03:08.153Z",
+  "provalCommit": "da99455ac550b570d21b6b0cec82399bd5da4b51",
+  "isDirty": false,
+  "datasetCommit": "e616e849755441da38f18bf3adba2c9583b03803"
+}
